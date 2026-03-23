@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turizm Bilgi Yarışması — Hacettepe TRT</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #080c16;
+  --surface: #0f1525;
+  --card:    #151d30;
+  --card2:   #1c263d;
+  --border:  rgba(255,255,255,.07);
+  --accent:  #f5a623;
+  --accent2: #e8385a;
+  --teal:    #2eccc4;
+  --text:    #e8ecf4;
+  --muted:   #6b7a99;
+  --radius:  18px;
+  --trans:   .3s cubic-bezier(.4,0,.2,1);
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  padding: 16px 16px 32px;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 15% -5%,  rgba(245,166,35,.13) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 45% at 88% 105%, rgba(232,56,90,.1)   0%, transparent 55%),
+    radial-gradient(ellipse 40% 35% at 75% 10%,  rgba(46,204,196,.06) 0%, transparent 50%);
+}
+
+#app {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 580px;
+}
+
+/* ══ SCREENS ══ */
+.screen { display: none; animation: fadeUp .5s cubic-bezier(.22,1,.36,1) both; }
+.screen.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══ COMMUNITY BAND (shimmering gold strip) ══ */
+.community-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(90deg, rgba(245,166,35,.07), rgba(245,166,35,.13), rgba(245,166,35,.07));
+  border: 1px solid rgba(245,166,35,.2);
+  border-radius: 100px;
+  padding: 9px 22px;
+  text-align: center;
+}
+
+.community-band .cb-icon { font-size: 1rem; flex-shrink: 0; }
+
+.community-band .cb-text {
+  font-family: 'Syne', sans-serif;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #f5a623, #ffdc80, #f5a623, #ffaa44, #f5a623);
+  background-size: 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 0% center; }
+  100% { background-position: 300% center; }
+}
+
+/* ══════════════════════════════════════
+   SPLASH SCREEN
+══════════════════════════════════════ */
+.splash-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* Top community band on splash */
+.splash-top-band {
+  width: 100%;
+  margin-bottom: 36px;
+}
+
+/* Emblem */
+.splash-emblem {
+  width: 118px; height: 118px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(245,166,35,.14), rgba(232,56,90,.1));
+  border: 1.5px solid rgba(245,166,35,.22);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3.2rem;
+  margin-bottom: 30px;
+  position: relative;
+  animation: emblemPulse 3.5s ease infinite;
+}
+.splash-emblem::before,
+.splash-emblem::after {
+  content: '';
+  position: absolute; inset: -12px;
+  border-radius: 50%;
+  border: 1px solid rgba(245,166,35,.1);
+  animation: ripple 3.5s ease infinite;
+}
+.splash-emblem::after {
+  inset: -24px;
+  border-color: rgba(245,166,35,.05);
+  animation-delay: .4s;
+}
+@keyframes ripple {
+  0%, 100% { transform: scale(1);   opacity: 1; }
+  50%       { transform: scale(1.04); opacity: .6; }
+}
+@keyframes emblemPulse {
+  0%, 100% { box-shadow: 0 0 32px rgba(245,166,35,.1); }
+  50%       { box-shadow: 0 0 52px rgba(245,166,35,.2); }
+}
+
+.splash-eyebrow {
+  font-family: 'Syne', sans-serif;
+  font-size: .78rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent); opacity: .9;
+  margin-bottom: 12px;
+}
+
+.splash-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.2rem, 8vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -.03em;
+  margin-bottom: 20px;
+  background: linear-gradient(150deg, #fff 15%, #ccd4f0 55%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.splash-desc {
+  font-size: .96rem;
+  color: var(--muted);
+  line-height: 1.72;
+  max-width: 380px;
+  margin: 0 auto 32px;
+}
+
+/* Chips */
+.chips-row {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; margin-bottom: 36px;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 100px; padding: 7px 16px;
+  font-size: .8rem; font-weight: 500; color: var(--muted);
+}
+.chip strong { color: var(--text); font-weight: 600; }
+
+/* Divider */
+.splash-divider {
+  width: 100%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent);
+  margin-bottom: 30px;
+}
+
+/* Info cards */
+.info-label {
+  font-size: .7rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 14px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 36px;
+}
+
+.info-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 14px;
+  text-align: center;
+}
+.info-card .ic-icon { font-size: 1.4rem; margin-bottom: 7px; }
+.info-card .ic-main {
+  font-family: 'Syne', sans-serif;
+  font-size: .88rem; font-weight: 700;
+  color: var(--text); line-height: 1.3; margin-bottom: 2px;
+}
+.info-card .ic-sub { font-size: .73rem; color: var(--muted); }
+
+/* CTA button */
+.btn-cta {
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  background: linear-gradient(135deg, #f5a623, #e8960f);
+  color: #07090f;
+  border: none; border-radius: var(--radius);
+  padding: 18px 28px;
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem; font-weight: 800; letter-spacing: .01em;
+  cursor: pointer;
+  box-shadow: 0 10px 40px rgba(245,166,35,.38);
+  transition: transform var(--trans), box-shadow var(--trans);
+  -webkit-tap-highlight-color: transparent;
+  margin-bottom: 24px;
+}
+.btn-cta:hover  { transform: translateY(-2px); box-shadow: 0 16px 48px rgba(245,166,35,.52); }
+.btn-cta:active { transform: scale(.97); }
+
+.btn-cta-arrow {
+  width: 30px; height: 30px;
+  background: rgba(0,0,0,.14);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .95rem; font-weight: 900;
+}
+
+/* Bottom band on splash */
+.splash-bottom-band { width: 100%; }
+
+/* ══════════════════════════════════════
+   WELCOME CARD
+══════════════════════════════════════ */
+.welcome-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 12px 28px 36px;
+  text-align: center;
+  box-shadow: 0 24px 64px rgba(0,0,0,.4);
+  overflow: hidden;
+}
+
+/* Welcome top band fills the card edge-to-edge */
+.welcome-top-band {
+  margin: -12px -28px 30px;
+  padding: 14px 28px;
+  background: linear-gradient(90deg, rgba(245,166,35,.1), rgba(245,166,35,.18), rgba(245,166,35,.1));
+  border-bottom: 1px solid rgba(245,166,35,.15);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.welcome-top-band .wtb-icon { font-size: 1rem; }
+.welcome-top-band .wtb-text {
+  font-family: 'Syne', sans-serif;
+  font-size: .78rem; font-weight: 800;
+  letter-spacing: .09em; text-transform: uppercase;
+  background: linear-gradient(90deg, #f5a623, #ffdc80, #f5a623);
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
+}
+
+.logo-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(245,166,35,.09);
+  border: 1px solid rgba(245,166,35,.2);
+  border-radius: 100px;
+  padding: 5px 16px;
+  font-size: .73rem; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 20px;
+}
+
+.welcome-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
+  font-weight: 800; line-height: 1.1;
+  letter-spacing: -.02em; margin-bottom: 12px;
+  background: linear-gradient(135deg, #fff 30%, var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.welcome-sub {
+  color: var(--muted); font-size: .93rem; line-height: 1.68; margin-bottom: 28px;
+}
+
+.stats-row {
+  display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 28px;
+}
+.stat-pill {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 100px;
+  padding: 7px 15px; font-size: .79rem; font-weight: 500; color: var(--muted);
+  display: flex; align-items: center; gap: 5px;
+}
+.stat-pill span { color: var(--text); font-weight: 600; }
+
+/* ══ BUTTONS ══ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: none; border-radius: var(--radius);
+  font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--trans), box-shadow var(--trans), background var(--trans), opacity var(--trans);
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.btn:active { transform: scale(.96); }
+
+.btn-primary {
+  background: var(--accent); color: #080c16;
+  padding: 15px 28px; width: 100%;
+  box-shadow: 0 8px 28px rgba(245,166,35,.3);
+}
+.btn-primary:hover { box-shadow: 0 12px 36px rgba(245,166,35,.5); transform: translateY(-1px); }
+
+.btn-secondary {
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--border); padding: 14px 20px; flex: 1;
+}
+.btn-secondary:hover { background: var(--card2); border-color: rgba(255,255,255,.14); }
+.btn-secondary:disabled { opacity: .28; cursor: not-allowed; transform: none !important; }
+
+.btn-next {
+  background: var(--accent); color: #080c16;
+  padding: 14px 20px; flex: 1;
+  box-shadow: 0 4px 18px rgba(245,166,35,.28);
+}
+.btn-next:hover { box-shadow: 0 8px 26px rgba(245,166,35,.48); transform: translateY(-1px); }
+
+/* ══════════════════════════════════════
+   QUIZ SCREEN
+══════════════════════════════════════ */
+/* Full-width community banner at very top of quiz */
+.quiz-top-band {
+  margin-bottom: 16px;
+}
+
+.quiz-header-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.q-counter {
+  font-family: 'Syne', sans-serif;
+  font-size: .8rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+}
+.q-counter strong { color: var(--accent); font-size: .95rem; }
+
+.progress-wrap {
+  height: 3px; background: var(--surface);
+  border-radius: 100px; overflow: hidden; margin-bottom: 22px;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 100px;
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+}
+
+.question-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 24px 20px 20px;
+  margin-bottom: 12px; box-shadow: 0 10px 36px rgba(0,0,0,.28);
+}
+.q-number-tag {
+  display: inline-block;
+  background: rgba(245,166,35,.09); border: 1px solid rgba(245,166,35,.17);
+  border-radius: 7px; padding: 3px 10px;
+  font-size: .7rem; font-weight: 700;
+  letter-spacing: .07em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 10px;
+}
+.q-text {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(.97rem, 3.5vw, 1.12rem);
+  font-weight: 600; line-height: 1.48; color: var(--text);
+}
+
+.options-grid { display: grid; gap: 8px; margin-bottom: 16px; }
+
+.option-btn {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 13px; padding: 13px 15px;
+  cursor: default; pointer-events: none;
+  text-align: left; user-select: none; width: 100%;
+}
+.opt-letter {
+  flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px;
+  background: var(--surface); border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-size: .78rem; font-weight: 700; color: var(--muted);
+}
+.opt-text { font-size: .9rem; font-weight: 400; color: var(--text); line-height: 1.4; }
+
+.nav-row { display: flex; gap: 10px; margin-bottom: 16px; }
+
+/* Quiz bottom band */
+.quiz-bottom-band {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+/* ══ SLIDE ANIMATIONS ══ */
+.question-area { position: relative; }
+.question-area.slide-out-left  { animation: sOutL .2s ease forwards; }
+.question-area.slide-in-right  { animation: sInR  .28s ease forwards; }
+.question-area.slide-out-right { animation: sOutR .2s ease forwards; }
+.question-area.slide-in-left   { animation: sInL  .28s ease forwards; }
+
+@keyframes sOutL { to { opacity:0; transform:translateX(-24px); } }
+@keyframes sInR  { from { opacity:0; transform:translateX(24px);  } to { opacity:1; transform:none; } }
+@keyframes sOutR { to { opacity:0; transform:translateX(24px);  } }
+@keyframes sInL  { from { opacity:0; transform:translateX(-24px); } to { opacity:1; transform:none; } }
+
+/* ══════════════════════════════════════
+   RESULTS SCREEN
+══════════════════════════════════════ */
+.results-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 24px; overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,.4);
+}
+.results-hero {
+  background: linear-gradient(135deg, rgba(245,166,35,.13), rgba(232,56,90,.08));
+  padding: 34px 26px 26px; text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.trophy {
+  font-size: 3rem; display: block; margin-bottom: 12px;
+  animation: popIn .6s cubic-bezier(.22,1,.36,1) .3s both;
+}
+@keyframes popIn {
+  from { transform: scale(0) rotate(-20deg); opacity:0; }
+  to   { transform: scale(1) rotate(0deg);  opacity:1; }
+}
+.results-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4px;
+}
+.results-sub { font-size: .85rem; color: var(--muted); }
+
+.score-ring-wrap { display: flex; justify-content: center; margin: 22px 0 2px; }
+.score-ring { position: relative; width: 110px; height: 110px; }
+.score-ring svg { transform: rotate(-90deg); width: 110px; height: 110px; }
+.ring-bg  { fill: none; stroke: var(--surface); stroke-width: 8; }
+.ring-val { fill: none; stroke: url(#ringGrad); stroke-width: 8; stroke-linecap: round;
+            transition: stroke-dashoffset 1.3s cubic-bezier(.4,0,.2,1); }
+.ring-label {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.ring-pct { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; line-height: 1; }
+.ring-pct-sign { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+
+.results-body { padding: 22px 24px 28px; }
+
+.result-stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 20px;
+}
+.r-stat {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 13px; padding: 15px 12px; text-align: center;
+}
+.r-stat-val { font-family: 'Syne', sans-serif; font-size: 1.45rem; font-weight: 800; margin-bottom: 3px; }
+.r-stat-val.green  { color: #2ecc8a; }
+.r-stat-val.orange { color: var(--accent); }
+.r-stat-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; font-weight: 600; }
+
+.grade-banner {
+  background: linear-gradient(135deg, rgba(245,166,35,.06), rgba(232,56,90,.04));
+  border: 1px solid rgba(245,166,35,.16);
+  border-radius: 13px; padding: 14px 16px; margin-bottom: 20px;
+  text-align: center; font-size: .89rem; line-height: 1.6; color: var(--muted);
+}
+.grade-banner strong { color: var(--text); }
+
+/* Results community footer */
+.results-community-block {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.rcb-name {
+  font-family: 'Syne', sans-serif;
+  font-size: .85rem; font-weight: 800;
+  letter-spacing: .1em; text-transform: uppercase;
+  background: linear-gradient(90deg, var(--accent), #ffcd6b, var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.rcb-uni { font-size: .72rem; color: var(--muted); font-weight: 500; }
+
+/* ══ RESPONSIVE ══ */
+@media (max-width: 380px) {
+  .splash-emblem { width: 96px; height: 96px; font-size: 2.6rem; }
+  .info-grid     { grid-template-columns: 1fr 1fr; }
+  .welcome-card  { padding: 10px 18px 28px; }
+  .welcome-top-band { margin: -10px -18px 26px; padding: 12px 18px; }
+  .question-card { padding: 18px 15px 16px; }
+  .results-body  { padding: 18px 18px 22px; }
+  .results-hero  { padding: 26px 18px 20px; }
+  .option-btn    { padding: 11px 12px; gap: 9px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════════════════════════════════
+       SCREEN 1: SPLASH
+  ══════════════════════════════════════ -->
+  <section id="screen-splash" class="screen active" aria-label="Açılış ekranı">
+    <div class="splash-wrap">
+
+      <!-- Üst topluluk bandı -->
+      <div class="community-band splash-top-band">
+        <span class="cb-icon">🎓</span>
+        <span class="cb-text">Hacettepe Turizm ve Rehberlik Topluluğu</span>
+      </div>
+
+      <!-- Amblem -->
+      <div class="splash-emblem">🌍</div>
+
+      <p class="splash-eyebrow">Turizm Bilgi Yarışması</p>
+      <h1 class="splash-title">Turizmi<br>ne kadar<br>biliyorsun?</h1>
+      <p class="splash-desc">
+        Türkiye ve dünya turizmine dair 15 soru seni bekliyor.
+        Sorular ve şıkları oku, bilgini ölç!
+      </p>
+
+      <div class="chips-row">
+        <div class="chip">📋 <strong>15</strong> Soru</div>
+        <div class="chip">🗺️ Turizm &amp; Rehberlik</div>
+        <div class="chip">⏱️ Süre Yok</div>
+      </div>
+
+      <div class="splash-divider"></div>
+
+      <p class="info-label">Etkinlik Bilgisi</p>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="ic-icon">🏛️</div>
+          <div class="ic-main">Hacettepe Üniversitesi</div>
+          <div class="ic-sub">Ankara</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">🧭</div>
+          <div class="ic-main">TRT Topluluğu</div>
+          <div class="ic-sub">Turizm &amp; Rehberlik</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">📅</div>
+          <div class="ic-main">2025 Bahar</div>
+          <div class="ic-sub">Dönem Etkinliği</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">🎯</div>
+          <div class="ic-main">Farkındalık</div>
+          <div class="ic-sub">Turizm Etkinliği</div>
+        </div>
+      </div>
+
+      <button class="btn-cta" id="btn-to-welcome">
+        Yarışmayı Başlat
+        <span class="btn-cta-arrow">→</span>
+      </button>
+
+      <!-- Alt topluluk bandı -->
+      <div class="community-band splash-bottom-band">
+        <span class="cb-icon">✦</span>
+        <span class="cb-text">Hacettepe Turizm ve Rehberlik Topluluğu</span>
+        <span class="cb-icon">✦</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SCREEN 2: WELCOME / INTRO
+  ══════════════════════════════════════ -->
+  <section id="screen-welcome" class="screen" aria-label="Hazırlanma ekranı">
+    <div class="welcome-card">
+
+      <!-- Full-bleed top band -->
+      <div class="welcome-top-band">
+        <span class="wtb-icon">🎓</span>
+        <span class="wtb-text">Hacettepe Turizm ve Rehberlik Topluluğu</span>
+      </div>
+
+      <div class="logo-badge">🌍 Turizm Bilgi Yarışması</div>
+      <h2 class="welcome-title">Hazır mısın?</h2>
+      <p class="welcome-sub">
+        15 soru üzerinden turizm bilgini test et.<br>
+        Her soruyu dikkatle oku ve ilerlemeye devam et!
+      </p>
+      <div class="stats-row">
+        <div class="stat-pill">📋 <span>15</span> Soru</div>
+        <div class="stat-pill">🗺️ Turizm &amp; Rehberlik</div>
+        <div class="stat-pill">⏱️ Süre Yok</div>
+      </div>
+      <button class="btn btn-primary" id="btn-start">Soruları Gör →</button>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SCREEN 3: QUIZ
+  ══════════════════════════════════════ -->
+  <section id="screen-quiz" class="screen" aria-label="Soru ekranı">
+
+    <!-- Üst topluluk bandı — en tepede -->
+    <div class="quiz-top-band">
+      <div class="community-band">
+        <span class="cb-icon">🎓</span>
+        <span class="cb-text">Hacettepe Turizm ve Rehberlik Topluluğu</span>
+      </div>
+    </div>
+
+    <!-- Soru sayacı + progress -->
+    <div class="quiz-header-row">
+      <div class="q-counter">Soru <strong id="q-current">1</strong> / 15</div>
+    </div>
+
+    <div class="progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="1">
+      <div class="progress-fill" id="progress-fill" style="width:6.66%"></div>
+    </div>
+
+    <!-- Soru + şıklar -->
+    <div class="question-area" id="question-area">
+      <div class="question-card">
+        <div class="q-number-tag" id="q-tag">Soru 01</div>
+        <p class="q-text" id="q-text"></p>
+      </div>
+      <div class="options-grid" id="options-grid"></div>
+    </div>
+
+    <!-- Navigasyon -->
+    <div class="nav-row">
+      <button class="btn btn-secondary" id="btn-prev" disabled>← Önceki</button>
+      <button class="btn btn-next"      id="btn-next">Sonraki →</button>
+    </div>
+
+    <!-- Alt topluluk bandı -->
+    <div class="quiz-bottom-band">
+      <div class="community-band">
+        <span class="cb-icon">✦</span>
+        <span class="cb-text">Hacettepe Turizm ve Rehberlik Topluluğu</span>
+        <span class="cb-icon">✦</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SCREEN 4: RESULTS
+  ══════════════════════════════════════ -->
+  <section id="screen-results" class="screen" aria-label="Sonuç ekranı">
+    <div class="results-card">
+      <div class="results-hero">
+        <span class="trophy" id="trophy-emoji">🎉</span>
+        <h2 class="results-title" id="results-title">Tamamladın!</h2>
+        <p class="results-sub"  id="results-sub">15 soruyu da geçtin.</p>
+
+        <div class="score-ring-wrap">
+          <div class="score-ring">
+            <svg viewBox="0 0 110 110">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%"   stop-color="#f5a623"/>
+                  <stop offset="100%" stop-color="#e8385a"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg"  cx="55" cy="55" r="46"/>
+              <circle class="ring-val" id="ring-val" cx="55" cy="55" r="46"
+                stroke-dasharray="289.02" stroke-dashoffset="289.02"/>
+            </svg>
+            <div class="ring-label">
+              <span class="ring-pct" id="ring-pct">✓</span>
+              <span class="ring-pct-sign">bitti</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-body">
+        <div class="result-stats">
+          <div class="r-stat">
+            <div class="r-stat-val green">15</div>
+            <div class="r-stat-label">Soru</div>
+          </div>
+          <div class="r-stat">
+            <div class="r-stat-val orange">✓</div>
+            <div class="r-stat-label">Tamamlandı</div>
+          </div>
+        </div>
+
+        <div class="grade-banner" id="grade-banner">
+          Hacettepe Turizm ve Rehberlik Topluluğu olarak seni tebrik ederiz!
+          <strong> Turizm bilgin için bir adım daha attın.</strong>
+        </div>
+
+        <button class="btn btn-primary" id="btn-restart">🔄 Baştan Başla</button>
+
+        <div class="results-community-block">
+          <div class="rcb-name">Hacettepe Turizm ve Rehberlik Topluluğu</div>
+          <div class="rcb-uni">Hacettepe Üniversitesi · 2025 Bahar Dönemi</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ══ DATA ══ */
+const QUESTIONS = [
+  { question: "Dünyada en çok turist çeken ülke hangisidir?",
+    options: ["İspanya","Fransa","Türkiye","ABD"], correctAnswer: 1 },
+  { question: "Türkiye'de turizmin ekonomiye katkısının profesyonel adı nedir?",
+    options: ["Hizmet ihracatı","Mal ihracatı","Transit ticaret","Sermaye transferi"], correctAnswer: 0 },
+  { question: "Turizmin yerel ekonomide yarattığı zincirleme etki nedir?",
+    options: ["Yatay entegrasyon","Dikey entegrasyon","Çarpan etkisi","Ekonomik sızıntı"], correctAnswer: 2 },
+  { question: "Türkiye'nin 2025 turizm geliri yaklaşık ne kadardır?",
+    options: ["55,6 milyar $","65,2 milyar $","74,8 milyar $","82,1 milyar $"], correctAnswer: 1 },
+  { question: "Türkiye'ye en çok turist gönderen ülke hangisidir?",
+    options: ["Rusya","Almanya","İngiltere","Bulgaristan"], correctAnswer: 0 },
+  { question: "Turist sayılmak için minimum kalış süresi nedir?",
+    options: ["6 saat","12 saat","24 saat","48 saat"], correctAnswer: 2 },
+  { question: "Türkiye Mavi Bayrak sıralamasında kaçıncıdır?",
+    options: ["1.","3.","5.","7."], correctAnswer: 1 },
+  { question: "Turizmi 12 aya yaymayı hedefleyen tür nedir?",
+    options: ["Kıyı turizmi","Alternatif turizm","Kitle turizmi","Sosyal turizm"], correctAnswer: 1 },
+  { question: "Bir destinasyonun kaldırabileceği maksimum turist sayısı kavramı nedir?",
+    options: ["Destinasyon sınırı","Taşıma kapasitesi","Doygunluk noktası","Turizm yoğunluğu"], correctAnswer: 1 },
+  { question: "Tarımsal faaliyetlere dayalı turizm türü nedir?",
+    options: ["Eko turizm","Agroturizm","Gastronomi turizmi","Yayla turizmi"], correctAnswer: 1 },
+  { question: "Türkiye'nin ilk UNESCO Dünya Mirası hangisidir?",
+    options: ["Selimiye Camii","Divriği Ulu Camii","Hattuşa","Safranbolu"], correctAnswer: 1 },
+  { question: "Turistin harcamasının diğer sektörleri etkilemesine ne denir?",
+    options: ["Enflasyon","Çarpan etkisi","Stagflasyon","Revalüasyon"], correctAnswer: 1 },
+  { question: "Türkiye'de gecelik turist harcaması ortalama ne kadardır?",
+    options: ["82$","103$","125$","142$"], correctAnswer: 1 },
+  { question: "UN Tourism'in (BM Turizm Örgütü) merkezi nerededir?",
+    options: ["Paris","Cenevre","Madrid","Viyana"], correctAnswer: 2 },
+  { question: '"Tarihin Sıfır Noktası" olarak bilinen yer neresidir?',
+    options: ["Çatalhöyük","Efes","Göbeklitepe","Hattuşa"], correctAnswer: 2 }
+];
+
+const LETTERS = ['A','B','C','D'];
+const TOTAL   = QUESTIONS.length;
+
+/* ══ STATE ══ */
+let state = { current: 0 };
+
+/* ══ REFS ══ */
+const $ = id => document.getElementById(id);
+const screens = {
+  splash:  $('screen-splash'),
+  welcome: $('screen-welcome'),
+  quiz:    $('screen-quiz'),
+  results: $('screen-results')
+};
+
+function showScreen(name) {
+  Object.values(screens).forEach(s => s.classList.remove('active'));
+  screens[name].classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ══ RENDER ══ */
+function renderQuestion(animate, dir) {
+  const q = QUESTIONS[state.current];
+  const idx = state.current;
+  const area = $('question-area');
+
+  const doRender = () => {
+    $('q-current').textContent = idx + 1;
+    $('q-tag').textContent     = `Soru ${String(idx+1).padStart(2,'0')}`;
+    $('q-text').textContent    = q.question;
+    $('progress-fill').style.width = ((idx+1)/TOTAL*100) + '%';
+    $('progress-fill').parentElement.setAttribute('aria-valuenow', idx+1);
+
+    const grid = $('options-grid');
+    grid.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const d = document.createElement('div');
+      d.className = 'option-btn';
+      d.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span class="opt-text">${opt}</span>`;
+      grid.appendChild(d);
+    });
+
+    $('btn-prev').disabled = idx === 0;
+    $('btn-next').disabled = false;
+    $('btn-next').textContent = idx === TOTAL-1 ? 'Sonuçları Gör 🏆' : 'Sonraki →';
+  };
+
+  if (!animate) { doRender(); return; }
+
+  const out = dir === 'forward' ? 'slide-out-left'  : 'slide-out-right';
+  const inn = dir === 'forward' ? 'slide-in-right'  : 'slide-in-left';
+  area.classList.add(out);
+  area.addEventListener('animationend', function h() {
+    area.classList.remove(out);
+    area.removeEventListener('animationend', h);
+    doRender();
+    area.classList.add(inn);
+    area.addEventListener('animationend', function h2() {
+      area.classList.remove(inn);
+      area.removeEventListener('animationend', h2);
+    }, { once: true });
+  }, { once: true });
+}
+
+/* ══ EVENTS ══ */
+$('btn-to-welcome').addEventListener('click', () => showScreen('welcome'));
+
+$('btn-start').addEventListener('click', () => {
+  showScreen('quiz');
+  renderQuestion(false, 'forward');
+});
+
+$('btn-next').addEventListener('click', () => {
+  if (state.current === TOTAL-1) { showResults(); return; }
+  state.current++;
+  renderQuestion(true, 'forward');
+});
+
+$('btn-prev').addEventListener('click', () => {
+  if (state.current === 0) return;
+  state.current--;
+  renderQuestion(true, 'backward');
+});
+
+$('btn-restart').addEventListener('click', () => {
+  state.current = 0;
+  $('ring-val').style.strokeDashoffset = '289.02';
+  showScreen('quiz');
+  renderQuestion(false, 'forward');
+});
+
+/* ══ RESULTS ══ */
+function showResults() {
+  showScreen('results');
+  setTimeout(() => { $('ring-val').style.strokeDashoffset = '0'; }, 250);
+}
+
+/* ══ KEYBOARD ══ */
+document.addEventListener('keydown', e => {
+  if (screens.splash.classList.contains('active')  && e.key==='Enter') $('btn-to-welcome').click();
+  if (screens.welcome.classList.contains('active') && e.key==='Enter') $('btn-start').click();
+  if (screens.quiz.classList.contains('active')) {
+    if (e.key==='ArrowRight'||e.key==='Enter') $('btn-next').click();
+    if (e.key==='ArrowLeft') $('btn-prev').click();
+  }
+});
+</script>
+</body>
+</html>
